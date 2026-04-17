@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model CoupleProfile {
+  id               Int      @id @default(1)
+  brideName        String
+  groomName        String
+  brideDob         DateTime
+  groomDob         DateTime
+  brideParents     String
+  groomParents     String
+  ceremonyLocation String
+  bankAccount      String
+  loveStory        String
+  weddingDate      DateTime
+  invitationDate   DateTime
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Photo {
+  id        Int      @id @default(autoincrement())
+  phase     String
+  imageUrl  String
+  caption   String?
+  createdAt DateTime @default(now())
+}
+
+model Guest {
+  id           Int      @id @default(autoincrement())
+  fullName     String   @unique
+  side         String
+  relation     String
+  address      String
+  facebookId   String?
+  groupName    String
+  inviteTime   String
+  giftAmount   Int      @default(0)
+  isAttending  Boolean?
+  seatCode     String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Wish {
+  id        Int      @id @default(autoincrement())
+  guestName String
+  content   String
+  createdAt DateTime @default(now())
+}
+
+model Expense {
+  id        Int      @id @default(autoincrement())
+  item      String
+  amount    Int
+  note      String?
+  createdAt DateTime @default(now())
+}
