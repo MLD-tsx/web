@@ -9,10 +9,29 @@ Từ mindmap, hệ thống được tách thành 7 module:
 3. **Khách mời**: danh bạ khách, nhóm dự tiệc, giờ mời, xác nhận tham dự, ID Facebook.
 4. **Thời gian dự tiệc**: khung giờ (7h-17h).
 5. **Gửi lời chúc**: khách để lại lời chúc.
-6. **Thiệp mời online**: landing page public.
-7. **Hậu cần**: quản lý chi phí + tổng hợp quà mừng.
+6. **Thiệp mời online**: landing page public + cá nhân hóa theo facebook ID.
+7. **Hậu cần**: quản lý chi phí + tổng hợp quà mừng + cân đối ngân sách.
 
-## 2) Kiến trúc cost-optimized
+## 2) Những gì đã hoàn chỉnh trong project
+
+- **Public website** (`/`):
+  - Thông tin cô dâu/chú rể, địa điểm, timeline.
+  - Gallery ảnh trước lễ/sau lễ.
+  - Form RSVP + form gửi lời chúc.
+  - Danh sách lời chúc mới nhất.
+  - **Thiệp cá nhân hóa theo khách mời** qua query `?fb=<facebookId>`.
+- **Admin website** (`/admin`):
+  - Dashboard hậu cần: tổng khách, khách xác nhận, tổng tiền mừng, tổng chi, cân đối ngân sách.
+  - Form thêm/cập nhật khách mời.
+  - Form thêm khoản chi.
+  - Sinh link thiệp cá nhân hóa cho từng khách có `facebookId`.
+- **API**:
+  - `GET /api/public`
+  - `POST /api/rsvp`
+  - `POST /api/wishes`
+  - `GET /api/guest-by-facebook/:facebookId`
+
+## 3) Kiến trúc cost-optimized
 
 - **Frontend + Backend API**: cùng một codebase Next.js App Router (giảm chi phí vận hành, giảm công DevOps).
 - **Database**: SQLite + Prisma (gần như miễn phí ở giai đoạn đầu, triển khai đơn giản).
@@ -22,14 +41,6 @@ Từ mindmap, hệ thống được tách thành 7 module:
 - **Ảnh cưới**:
   - MVP dùng URL CDN sẵn có.
   - Khi upload thực tế: dùng Cloudflare R2 (rẻ hơn S3 cho băng thông public).
-
-## 3) Các route chính
-
-- `/` landing page + RSVP + lời chúc.
-- `/admin` dashboard hậu cần đơn giản.
-- `GET /api/public` lấy dữ liệu trang chủ.
-- `POST /api/rsvp` xác nhận tham gia.
-- `POST /api/wishes` gửi lời chúc.
 
 ## 4) Chạy local
 
@@ -42,12 +53,13 @@ npm run db:seed
 npm run dev
 ```
 
-## 5) Mẹo giảm chi phí thêm
+## 5) Preview website
 
-- Bật ISR/caching cho dữ liệu ít đổi.
-- Dùng image CDN thay vì tự lưu ảnh trên VPS.
-- Chỉ giữ 1 môi trường production + 1 preview khi cần.
-- Theo dõi log theo sampling, tránh thu thập log quá chi tiết.
+Sau khi chạy `npm run dev`:
+
+- Trang public: http://localhost:3000/
+- Trang admin: http://localhost:3000/admin
+- Thiệp cá nhân hóa ví dụ: http://localhost:3000/?fb=nam.tran
 
 ## 6) Gỡ lỗi `npm install` bị `403 Forbidden`
 
@@ -126,7 +138,6 @@ curl -I https://registry.npmjs.org/@prisma/client
 
 - Cần mở quyền outbound tới `registry.npmjs.org` hoặc cấu hình mirror npm nội bộ có whitelist package.
 - Đây là tình huống đã xảy ra trong môi trường chạy hiện tại, nên không thể build/test đầy đủ cho tới khi hạ tầng cho phép truy cập registry.
-
 
 ## 7) Testing (không phụ thuộc npm install)
 

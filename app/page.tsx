@@ -4,8 +4,15 @@ import { WishForm } from '@/app/components/wish-form';
 
 const PARTY_TIME_SLOTS = ['7h', '8h', '9h', '10h', '11h', '15h', '16h', '17h'];
 
-export default async function HomePage() {
-  const { profile, photos, latestWishes } = await getHomepageData();
+type HomePageProps = {
+  searchParams?: {
+    fb?: string;
+  };
+};
+
+export default async function HomePage({ searchParams }: HomePageProps) {
+  const facebookId = searchParams?.fb?.trim();
+  const { profile, photos, latestWishes, guestInvite } = await getHomepageData(facebookId);
 
   if (!profile) {
     return <main>Chưa có dữ liệu. Hãy chạy seed trước.</main>;
@@ -34,6 +41,23 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {guestInvite ? (
+        <section>
+          <h2>Thiệp mời cá nhân hóa</h2>
+          <div className="card">
+            <p>
+              Khách mời: <strong>{guestInvite.fullName}</strong>
+            </p>
+            <p>
+              Vai trò: {guestInvite.side} ({guestInvite.relation})
+            </p>
+            <p>Nhóm dự tiệc: {guestInvite.groupName}</p>
+            <p>Khung giờ mời: {guestInvite.inviteTime}</p>
+            <small>Đường dẫn cá nhân hóa đang dùng: ?fb={facebookId}</small>
+          </div>
+        </section>
+      ) : null}
 
       <section>
         <h2>Ảnh cưới</h2>

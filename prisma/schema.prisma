@@ -38,7 +38,7 @@ model Guest {
   side         String
   relation     String
   address      String
-  facebookId   String?
+  facebookId   String?  @unique
   groupName    String
   inviteTime   String
   giftAmount   Int      @default(0)

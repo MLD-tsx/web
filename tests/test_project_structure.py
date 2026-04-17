@@ -10,11 +10,14 @@ class WeddingAppScaffoldTests(unittest.TestCase):
             'package.json',
             'README.md',
             'prisma/schema.prisma',
+            'prisma/seed.ts',
             'app/page.tsx',
             'app/admin/page.tsx',
+            'app/admin/actions.ts',
             'app/api/public/route.ts',
             'app/api/rsvp/route.ts',
             'app/api/wishes/route.ts',
+            'app/api/guest-by-facebook/[facebookId]/route.ts',
             'lib/validators.ts'
         ]
         for rel in required:
@@ -31,12 +34,19 @@ class WeddingAppScaffoldTests(unittest.TestCase):
         checks = {
             'app/api/public/route.ts': 'export async function GET()',
             'app/api/rsvp/route.ts': 'export async function POST(request: Request)',
-            'app/api/wishes/route.ts': 'export async function POST(request: Request)'
+            'app/api/wishes/route.ts': 'export async function POST(request: Request)',
+            'app/api/guest-by-facebook/[facebookId]/route.ts': 'export async function GET(_: Request'
         }
         for rel, marker in checks.items():
             with self.subTest(route=rel):
                 content = (ROOT / rel).read_text(encoding='utf-8')
                 self.assertIn(marker, content)
+
+    def test_personalized_invitation_support_present(self):
+        homepage = (ROOT / 'app/page.tsx').read_text(encoding='utf-8')
+        self.assertIn('searchParams', homepage)
+        self.assertIn('guestInvite', homepage)
+        self.assertIn('?fb=', homepage)
 
     def test_validation_rules_present(self):
         validators = (ROOT / 'lib/validators.ts').read_text(encoding='utf-8')
